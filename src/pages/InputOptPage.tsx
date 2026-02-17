@@ -53,6 +53,7 @@ export function InputOptPage({ input, setInput }: Props) {
             onChange={(v) => update('HL_rate', v)}
             placeholder="例: 0.5"
             unit="%"
+            isDecimal
           />
           <CurrencyInput
             label="投資用ローン金利"
@@ -60,6 +61,7 @@ export function InputOptPage({ input, setInput }: Props) {
             onChange={(v) => update('IL_rate', v)}
             placeholder="例: 1.8"
             unit="%"
+            isDecimal
           />
 
           <div className="flex gap-3 mt-8">

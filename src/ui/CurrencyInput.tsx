@@ -8,6 +8,7 @@ interface CurrencyInputProps {
   placeholder?: string;
   unit?: string;
   error?: string;
+  isDecimal?: boolean;
 }
 
 export function CurrencyInput({
@@ -18,6 +19,7 @@ export function CurrencyInput({
   placeholder = '0',
   unit = '円',
   error,
+  isDecimal = false,
 }: CurrencyInputProps) {
   const [displayValue, setDisplayValue] = useState<string>(
     value != null ? value.toLocaleString('ja-JP') : ''
@@ -35,8 +37,12 @@ export function CurrencyInput({
       if (!/^\d*\.?\d*$/.test(raw)) return;
       const num = Number(raw);
       if (isNaN(num) || num < 0) return;
-      setDisplayValue(num.toLocaleString('ja-JP'));
-      onChange(num);
+      // 入力中は生テキストをそのまま表示（"0." や "1.5" を壊さない）
+      setDisplayValue(raw);
+      // 末尾が "." でなければ値を確定
+      if (!raw.endsWith('.')) {
+        onChange(num);
+      }
     },
     [onChange]
   );
@@ -63,7 +69,7 @@ export function CurrencyInput({
       <div className="relative">
         <input
           type="text"
-          inputMode="numeric"
+          inputMode={isDecimal ? 'decimal' : 'numeric'}
           className={`w-full px-4 py-3 border rounded-lg text-right text-lg pr-10 focus:outline-none focus:ring-2 transition-colors ${
             error
               ? 'border-red-400 focus:ring-red-300'
