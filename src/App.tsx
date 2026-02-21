@@ -1,37 +1,36 @@
 import { useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { StartPage } from './pages/StartPage';
-import { InputMinPage } from './pages/InputMinPage';
-import { InputOptPage } from './pages/InputOptPage';
-import { ResultPage } from './pages/ResultPage';
-import { ReportPage } from './pages/ReportPage';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import type { DiagnosisInput } from './domain/types';
+import { LandingPage } from './pages/LandingPage';
+import { Step1Housing } from './pages/Step1Housing';
+import { Step2Home } from './pages/Step2Home';
+import { Step3Investment } from './pages/Step3Investment';
+import { Step4Securities } from './pages/Step4Securities';
+import { Step5Income } from './pages/Step5Income';
+import ResultPage from './pages/ResultPage';
 
-const initialInput: DiagnosisInput = {
-  HL_balance: 0,
-  IL_balance_total: 0,
-  Sec_total: 0,
-};
+const INITIAL_INPUT: DiagnosisInput = { housingType: 'owner' };
 
-export default function App() {
-  const [input, setInput] = useState<DiagnosisInput>(initialInput);
+function AppRoutes() {
+  const [input, setInput] = useState<DiagnosisInput>(INITIAL_INPUT);
 
   return (
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/step/1" element={<Step1Housing input={input} setInput={setInput} />} />
+      <Route path="/step/2" element={<Step2Home input={input} setInput={setInput} />} />
+      <Route path="/step/3" element={<Step3Investment input={input} setInput={setInput} />} />
+      <Route path="/step/4" element={<Step4Securities input={input} setInput={setInput} />} />
+      <Route path="/step/5" element={<Step5Income input={input} setInput={setInput} />} />
+      <Route path="/result" element={<ResultPage />} />
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<StartPage />} />
-        <Route
-          path="/input"
-          element={<InputMinPage input={input} setInput={setInput} />}
-        />
-        <Route
-          path="/input-optional"
-          element={<InputOptPage input={input} setInput={setInput} />}
-        />
-        <Route path="/result" element={<ResultPage input={input} />} />
-        <Route path="/report" element={<ReportPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <AppRoutes />
     </BrowserRouter>
   );
 }

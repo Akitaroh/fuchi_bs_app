@@ -1,40 +1,121 @@
-/** 入力データ型 */
+/* ===== 入力データ型 ===== */
+
+export type HousingType = 'owner' | 'renter';
+export type ResultViewMode = 'defense' | 'offense' | 'delegate';
+
+/** Step 1-5 で収集する入力データ */
 export interface DiagnosisInput {
-  // 必須
-  HL_balance: number;        // 住宅ローン残高（円）
-  IL_balance_total: number;  // 投資用ローン残高合計（円）
-  Sec_total: number;         // 証券資産合計（円）
+  // Step1: 住まい
+  housingType: HousingType;
 
-  // 任意
-  Home_price?: number;       // 自宅購入価格（円）
-  Home_value?: number;       // 自宅現在価値（円）
-  Cash?: number;             // 現金（円）
-  HL_rate?: number;          // 住宅ローン金利（%/年）
-  IL_rate?: number;          // 投資用ローン金利（%/年）
+  // Step2: 自宅（owner のみ）
+  homePrice?: number;          // 購入価格（万円）
+  homeCurrentValue?: number;   // 現在価値（万円）
+  hlBalance?: number;          // 住宅ローン残高（万円）
+  hlRate?: number;             // 住宅ローン金利（%）
+  hlRemainingYears?: number;   // 残存年数
+
+  // Step2: 賃貸（renter のみ）
+  monthlyRent?: number;        // 月額家賃（万円）
+
+  // Step3: 投資用不動産
+  ilBalance?: number;          // 投資用ローン残高（万円）
+  ilRate?: number;             // 投資用ローン金利（%）
+  ilRemainingYears?: number;   // 残存年数
+  investmentPropertyValue?: number; // 投資用不動産価値（万円）
+
+  // Step4: 証券・現金
+  securitiesTotal?: number;    // 証券資産（万円）
+  cashTotal?: number;          // 現金・預金（万円）
+
+  // Step5: 年収・年齢
+  annualIncome?: number;       // 年収（万円）
+  age?: number;                // 年齢
 }
 
-/** 統合B/S計算結果 */
+/* ===== 計算結果型 ===== */
+
+/** 統合B/S */
 export interface BSResult {
-  assets: number;            // 総資産
-  liabilities: number;       // 総負債
-  net: number;               // 純資産
-  netAssetRatio: number;     // 純資産比率
-  homeUnrealized?: number;   // 自宅含み益（任意）
+  totalAssets: number;
+  totalLiabilities: number;
+  netWorth: number;
+  netWorthRatio: number;
+  homeValue: number;
+  investmentPropValue: number;
+  securitiesValue: number;
+  cashValue: number;
+  hlBalance: number;
+  ilBalance: number;
 }
 
-/** 金利ストレステスト結果 */
-export interface StressTestResult {
-  deltaRate: number;         // 金利上昇幅（%）
-  deltaCostYear: number;     // 年間負担増（円）
+/** 含み益 */
+export interface UnrealizedGain {
+  homeUnrealized: number;
+  tier: 'none' | 'over300' | 'over500';
 }
 
-/** LEVEL判定 */
-export type Level = 'L' | 'M' | 'H';
+/** 金利ストレステスト（1シナリオ） */
+export interface StressTestScenario {
+  deltaRate: number;
+  annualIncrease: number;
+  monthlyIncrease: number;
+  dailyIncrease: number;
+}
 
-/** 診断結果全体 */
-export interface DiagnosisResult {
+/** 機会損失 */
+export interface OpportunityCost {
+  annualOppCost: number;
+  monthlyOppCost: number;
+  dailyOppCost: number;
+}
+
+/** ネガティブフック */
+export interface NegativeHook {
+  stressPlus1Pct: StressTestScenario;
+  opportunityCost: OpportunityCost;
+  totalAnnual: number;
+  totalMonthly: number;
+  totalDaily: number;
+}
+
+/** 賃貸比較試算 */
+export interface RenterComparison {
+  annualRent: number;
+  tenYearRent: number;
+  possibleAssetIfBuy: number;
+}
+
+/** ポジティブフック */
+export interface PositiveHook {
+  type: 'taxBenefit' | 'unrealizedGainBonus' | 'renterAssetization' | 'none';
+  label: string;
+  annualValue: number;
+  monthlyValue: number;
+}
+
+/** 為替ショック（参考値） */
+export interface ForexShock {
+  yenAppreciation10Pct: number;
+}
+
+/** フラグ */
+export interface ResultFlags {
+  isRenter: boolean;
+  canTriggerCycle: boolean;
+  showIncorporation: boolean;
+  showTaxBenefit: boolean;
+}
+
+/** runEngineA 全結果 */
+export interface EngineResult {
   bs: BSResult;
-  stressTests: StressTestResult[];
-  level: Level;
-  ratio: number;             // ローン/証券比率
+  unrealizedGain: UnrealizedGain;
+  stressTests: StressTestScenario[];
+  negativeHook: NegativeHook;
+  opportunityCost: OpportunityCost;
+  positiveHook: PositiveHook;
+  renterComparison?: RenterComparison;
+  forexShock: ForexShock;
+  flags: ResultFlags;
 }
